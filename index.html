@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Sign In</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+html,body{height:100%;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.lbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px;width:400px;max-width:94vw;box-shadow:var(--sh-md)}
+.l-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.l-icon{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.l-title{font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.l-sub{font-size:13px;color:var(--text2);margin-bottom:22px}
+.l-lbl{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;font-family:'DM Mono',monospace;display:block;margin-bottom:5px}
+.l-inp{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--r-sm);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface);outline:none;transition:border-color .15s;margin-bottom:12px}
+.l-inp:focus{border-color:var(--accent)}
+.l-btn{width:100%;padding:11px;border-radius:var(--r-sm);border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;transition:background .15s}
+.l-btn:hover{background:#1440B0}
+.role-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.rp{padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--surface2);font-size:12px;cursor:pointer;color:var(--text2);transition:all .15s}
+.rp:hover,.rp.selected{border-color:var(--accent);color:var(--accent);background:var(--accent-l)}
+.l-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:14px}
+@media(max-width:480px){.lbox{border-radius:0;border:none;min-height:100dvh;padding:28px 20px;}}
+</style>
+</head>
+<body>
+<div class="lbox">
+  <div class="l-logo">
+    <div class="l-icon">
+      <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:700;letter-spacing:-.3px">AuditPro</div>
+      <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">6S Factory Platform · DEMO</div>
+    </div>
+  </div>
+
+  <div class="l-title">Welcome back</div>
+  <div class="l-sub">Sign in to your account</div>
+
+  <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Quick login as:</div>
+  <div class="role-pills">
+    <div class="rp" id="pill-admin" onclick="selectRole('admin')">🔵 Admin (Plant Manager)</div>
+    <div class="rp" id="pill-auditor" onclick="selectRole('auditor')">🔍 6S Auditor</div>
+  </div>
+
+  <label class="l-lbl">Email</label>
+  <input class="l-inp" id="l-email" type="email" placeholder="you@acmemfg.in">
+
+  <label class="l-lbl">Password</label>
+  <input class="l-inp" id="l-pass" type="password" placeholder="••••••••">
+
+  <button class="l-btn" onclick="doLogin()">Sign in →</button>
+  <div class="l-hint">Demo mode · No real data stored</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// If already logged in, go straight to dashboard
+if(getSession().role) window.location.href='dashboard.html';
+
+function selectRole(role){
+  document.querySelectorAll('.rp').forEach(p=>p.classList.remove('selected'));
+  document.getElementById('pill-'+role).classList.add('selected');
+  const u=USERS[role];
+  document.getElementById('l-email').value=u.email;
+  document.getElementById('l-pass').value='demo1234';
+}
+
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email){toast('Please enter your email','err');return;}
+  if(!pass){toast('Please enter your password','err');return;}
+  // Find user by email
+  const role=Object.keys(USERS).find(k=>USERS[k].email===email)||null;
+  if(!role){toast('Email not found','err');return;}
+  if(pass!=='demo1234'){toast('Incorrect password','err');return;}
+  setSession({role,name:USERS[role].name});
+  window.location.href='dashboard.html';
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>

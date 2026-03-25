@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Machine Floor Map</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+<style>
+.mc-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.mc{width:42px;height:42px;border-radius:5px;border:1px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s;position:relative}
+.mc:hover{transform:scale(1.1)}
+.mc-dot{position:absolute;bottom:3px;right:3px;width:7px;height:7px;border-radius:50%;border:1px solid white}
+.mc-lbl{font-size:9px;font-weight:700;font-family:DM Mono,monospace}
+.line-col{display:flex;flex-direction:column;gap:4px}
+.line-hd{text-align:center;font-size:10px;font-weight:600;font-family:DM Mono,monospace;margin-bottom:4px}
+.floor-wrap{display:flex;gap:18px;align-items:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.divider{width:1px;background:var(--border);align-self:stretch;margin:0 2px}
+.rd-section{display:flex;flex-wrap:wrap;gap:4px;max-width:148px}
+/* Modal report */
+.sec-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.sec-row:last-child{border-bottom:none}
+@media(max-width:768px){.mc{width:36px;height:36px}.mc-lbl{font-size:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">Machine Map</span>
+      <div style="margin-left:auto"><a href="audit.html" class="btn btn-p btn-sm">+ Audit</a></div>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Shop Floor Layout</div>
+      <div class="tb-sub">90 machines · 3 categories · 4 lines + Robodrill</div>
+      <div class="tb-r">
+        <a href="audit.html" class="btn btn-sm">+ Audit machine</a>
+        <button class="btn btn-p" onclick="toast('Exporting floor report…','ok')">Export PDF</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- LEGEND -->
+      <div class="card" style="padding:12px 16px;margin-bottom:14px">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px">
+          <span style="font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.05em">Category:</span>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:28px;height:18px;border-radius:3px;background:#DBEAFE;border:1px solid #93C5FD"></div><span>Hision VMC</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:28px;height:18px;border-radius:3px;background:#D1FAE5;border:1px solid #86EFAC"></div><span>Union MT</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:28px;height:18px;border-radius:3px;background:#EDE9FE;border:1px solid #C4B5FD"></div><span>Robodrill</span></div>
+          <span style="color:var(--border2)">|</span>
+          <span style="font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.05em">Audit status:</span>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div><span>Pass</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:50%;background:var(--red)"></div><span>Fail</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:50%;background:var(--amber)"></div><span>Partial</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:50%;background:var(--border2)"></div><span>Not done</span></div>
+        </div>
+      </div>
+
+      <!-- FLOOR MAP -->
+      <div class="card" style="overflow-x:auto">
+        <div class="floor-wrap" id="floor-map"></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px">
+          Click any machine — opens audit form if not done, shows report if already audited
+        </div>
+      </div>
+
+      <!-- SETTER COVERAGE TABLE -->
+      <div class="card">
+        <div class="card-title">Setter coverage — all lines <small>1 setter per 5 machines</small></div>
+        <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Setter</th><th>Line</th><th>Group</th><th>Machines</th><th>Category</th><th>Audited</th><th>Avg Score</th><th>Issues</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:500">Ganesh R.</td><td>Line 1</td><td><span class="bdg bdg-b">G1</span></td><td>1,3,5,7,9</td><td>Hision</td><td id="s-ganesh">0/5</td><td><span class="score-cell" style="color:var(--green)">88%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Selvam K.</td><td>Line 1</td><td><span class="bdg bdg-b">G1</span></td><td>11,13,15,17,19</td><td>Hision</td><td>4/5</td><td><span class="score-cell" style="color:var(--accent)">76%</span></td><td><span class="bdg bdg-a">1</span></td></tr>
+            <tr><td style="font-weight:500">Prabhu M.</td><td>Line 1</td><td><span class="bdg bdg-b">G1</span></td><td>21,23,25,27,29</td><td>Hision</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">91%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Dinesh A.</td><td>Line 1</td><td><span class="bdg bdg-b">G1</span></td><td>31,33,35,37,39</td><td>Hision</td><td>3/5</td><td><span class="score-cell" style="color:var(--red)">62%</span></td><td><span class="bdg bdg-r">3</span></td></tr>
+            <tr><td style="font-weight:500">Arun B.</td><td>Line 2</td><td><span class="bdg bdg-a">G2</span></td><td>2,4,6,8,10</td><td>Hision</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">85%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Siva C.</td><td>Line 2</td><td><span class="bdg bdg-a">G2</span></td><td>12,14,16,18,20</td><td>Hision</td><td>4/5</td><td><span class="score-cell" style="color:var(--accent)">79%</span></td><td><span class="bdg bdg-a">1</span></td></tr>
+            <tr><td style="font-weight:500">Nanda K.</td><td>Line 2</td><td><span class="bdg bdg-a">G2</span></td><td>22,24,26,28,30</td><td>Hision</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">93%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Harish T.</td><td>Line 2</td><td><span class="bdg bdg-a">G2</span></td><td>32,34,36,38,40</td><td>Hision</td><td>2/5</td><td><span class="score-cell" style="color:var(--red)">58%</span></td><td><span class="bdg bdg-r">2</span></td></tr>
+            <tr><td style="font-weight:500">Raja M.</td><td>Line 3</td><td><span class="bdg bdg-a">G2</span></td><td>41,43,45,47,49</td><td>Union MT</td><td>4/5</td><td><span class="score-cell" style="color:var(--green)">84%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Senthil P.</td><td>Line 3</td><td><span class="bdg bdg-a">G2</span></td><td>51,53,55,57,59</td><td>Union MT</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">89%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Gokul R.</td><td>Line 3</td><td><span class="bdg bdg-a">G2</span></td><td>61,63,65,67,69</td><td>Union MT</td><td>3/5</td><td><span class="score-cell" style="color:var(--accent)">77%</span></td><td><span class="bdg bdg-a">1</span></td></tr>
+            <tr><td style="font-weight:500">Karthik S.</td><td>Line 4</td><td><span class="bdg bdg-b">G1</span></td><td>42,44,46,48,50</td><td>Union MT</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">91%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Ramesh V.</td><td>Line 4</td><td><span class="bdg bdg-b">G1</span></td><td>52,54,56,58,60</td><td>Union MT</td><td>4/5</td><td><span class="score-cell" style="color:var(--accent)">80%</span></td><td><span class="bdg bdg-a">1</span></td></tr>
+            <tr><td style="font-weight:500">Suresh P.</td><td>Line 4</td><td><span class="bdg bdg-b">G1</span></td><td>62,64,66,68,70</td><td>Union MT</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">87%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Vijay N.</td><td>Robodrill</td><td><span class="bdg bdg-b">G1</span></td><td>73,76,78,79,81</td><td>Robodrill</td><td>3/5</td><td><span class="score-cell" style="color:var(--accent)">78%</span></td><td><span class="bdg bdg-a">1</span></td></tr>
+            <tr><td style="font-weight:500">Mohan T.</td><td>Robodrill</td><td><span class="bdg bdg-b">G1</span></td><td>84,85,87,88,89</td><td>Robodrill</td><td>4/5</td><td><span class="score-cell" style="color:var(--green)">83%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Pradeep R.</td><td>Robodrill</td><td><span class="bdg bdg-a">G2</span></td><td>71,72,74,75,77</td><td>Robodrill</td><td>5/5</td><td><span class="score-cell" style="color:var(--green)">86%</span></td><td><span class="bdg bdg-g">0</span></td></tr>
+            <tr><td style="font-weight:500">Vinoth M.</td><td>Robodrill</td><td><span class="bdg bdg-a">G2</span></td><td>80,82,83,86,90</td><td>Robodrill</td><td>2/5</td><td><span class="score-cell" style="color:var(--red)">61%</span></td><td><span class="bdg bdg-r">2</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+
+<!-- Machine detail / report modal -->
+<div class="mo" id="mc-modal" onclick="if(event.target===this)closeMo('mc-modal')">
+  <div class="mo-box" onclick="event.stopPropagation()" style="width:460px">
+    <div class="mo-hd"><div class="mo-title" id="mc-title">Machine</div><button class="mo-x" onclick="closeMo('mc-modal')">×</button></div>
+    <div id="mc-body"></div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap" id="mc-footer"></div>
+  </div>
+</div>
+
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('machines');
+buildMobileNav('machines');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+
+const DEMO_STATE={
+  1:'ok',3:'ok',5:'ok',7:'fail',9:'ok',11:'na',13:'ok',15:'ok',17:'ok',19:'fail',
+  21:'ok',23:'ok',25:'ok',27:'na',29:'ok',31:'ok',33:'fail',35:'ok',37:'ok',39:'ok',
+  2:'ok',4:'ok',6:'fail',8:'ok',10:'ok',12:'ok',14:'na',16:'ok',18:'ok',20:'fail',
+  22:'ok',24:'ok',26:'ok',28:'ok',30:'na',32:'ok',34:'fail',36:'ok',38:'ok',40:'ok',
+  41:'ok',43:'ok',45:'fail',47:'ok',49:'ok',51:'ok',53:'na',55:'ok',57:'ok',59:'ok',
+  61:'ok',63:'fail',65:'ok',67:'ok',69:'ok',
+  42:'ok',44:'ok',46:'ok',48:'ok',50:'na',52:'ok',54:'ok',56:'fail',58:'ok',60:'ok',
+  62:'ok',64:'ok',66:'ok',68:'na',70:'ok'
+};
+
+function getState(n){
+  const audits=getAuditStore();
+  const mKey=String(n).padStart(2,'0');
+  if(audits[mKey]){
+    const sc=audits[mKey].score;
+    return sc>=85?'ok':sc>=70?'na':'fail';
+  }
+  return DEMO_STATE[n]||'unset';
+}
+
+function makeMC(num){
+  const n=parseInt(num);
+  const mKey=String(n).padStart(2,'0');
+  const d=getMachineData(mKey);
+  const state=getState(n);
+  const catStyle={
+    'Hision VMC':'background:#DBEAFE;border-color:#93C5FD;color:#1E40AF',
+    'Union MT':'background:#D1FAE5;border-color:#86EFAC;color:#065F46',
+    'Robodrill':'background:#EDE9FE;border-color:#C4B5FD;color:#5B21B6'
+  }[d.cat]||'background:var(--surface2);border-color:var(--border);color:var(--text3)';
+  const dotColor=state==='ok'?'var(--green)':state==='fail'?'var(--red)':state==='na'?'var(--amber)':'var(--border2)';
+  const mc=document.createElement('div');
+  mc.className='mc';mc.setAttribute('data-m',mKey);
+  mc.style.cssText=catStyle;
+  mc.innerHTML='<span class="mc-lbl">M'+mKey+'</span><div class="mc-dot" data-m="'+mKey+'" style="background:'+dotColor+'"></div>';
+  mc.title='M'+mKey+' | '+d.grp+' | '+d.lineNo+' | '+d.cat;
+  mc.onmouseenter=()=>mc.style.transform='scale(1.1)';
+  mc.onmouseleave=()=>mc.style.transform='scale(1)';
+  mc.onclick=()=>handleClick(mKey,d,state);
+  return mc;
+}
+
+function buildFloor(){
+  const fm=document.getElementById('floor-map');
+  // Lines 1+2
+  const l12div=document.createElement('div');
+  const l12hd=document.createElement('div');
+  l12hd.style.cssText='display:flex;gap:48px;margin-bottom:4px';
+  l12hd.innerHTML='<div class="line-hd" style="color:var(--accent);width:42px">LINE 1<br><small style="color:var(--text3);font-weight:400">G1</small></div><div class="line-hd" style="color:var(--amber);width:42px">LINE 2<br><small style="color:var(--text3);font-weight:400">G2</small></div>';
+  const l12rows=document.createElement('div');
+  l12rows.style.cssText='display:flex;gap:6px';
+  const col1=document.createElement('div');col1.className='line-col';
+  const col2=document.createElement('div');col2.className='line-col';
+  L1.forEach(n=>col1.appendChild(makeMC(n)));
+  L2.forEach(n=>col2.appendChild(makeMC(n)));
+  l12rows.appendChild(col1);l12rows.appendChild(col2);
+  l12div.appendChild(l12hd);l12div.appendChild(l12rows);
+  fm.appendChild(l12div);
+  fm.appendChild(Object.assign(document.createElement('div'),{className:'divider'}));
+  // Lines 3+4
+  const l34div=document.createElement('div');
+  const l34hd=document.createElement('div');
+  l34hd.style.cssText='display:flex;gap:48px;margin-bottom:4px';
+  l34hd.innerHTML='<div class="line-hd" style="color:var(--amber);width:42px">LINE 3<br><small style="color:var(--text3);font-weight:400">G2</small></div><div class="line-hd" style="color:var(--accent);width:42px">LINE 4<br><small style="color:var(--text3);font-weight:400">G1</small></div>';
+  const l34rows=document.createElement('div');
+  l34rows.style.cssText='display:flex;gap:6px';
+  const col3=document.createElement('div');col3.className='line-col';
+  const col4=document.createElement('div');col4.className='line-col';
+  L3.forEach(n=>col3.appendChild(makeMC(n)));
+  L4.forEach(n=>col4.appendChild(makeMC(n)));
+  l34rows.appendChild(col3);l34rows.appendChild(col4);
+  l34div.appendChild(l34hd);l34div.appendChild(l34rows);
+  fm.appendChild(l34div);
+  fm.appendChild(Object.assign(document.createElement('div'),{className:'divider'}));
+  // Robodrill
+  const rdDiv=document.createElement('div');
+  rdDiv.innerHTML='<div class="line-hd" style="color:#5B21B6;margin-bottom:8px">ROBODRILL<br><small style="color:var(--text3);font-weight:400">G1 & G2</small></div>';
+  const rdG1lbl=document.createElement('div');rdG1lbl.style.cssText='font-size:9px;color:var(--text3);margin-bottom:3px;font-family:DM Mono,monospace';rdG1lbl.textContent='G1:';
+  const rdG1row=document.createElement('div');rdG1row.className='rd-section';rdG1row.style.marginBottom='8px';
+  RD_G1.forEach(n=>rdG1row.appendChild(makeMC(n)));
+  const rdG2lbl=document.createElement('div');rdG2lbl.style.cssText='font-size:9px;color:var(--text3);margin-bottom:3px;font-family:DM Mono,monospace';rdG2lbl.textContent='G2:';
+  const rdG2row=document.createElement('div');rdG2row.className='rd-section';
+  RD_G2.forEach(n=>rdG2row.appendChild(makeMC(n)));
+  rdDiv.appendChild(rdG1lbl);rdDiv.appendChild(rdG1row);rdDiv.appendChild(rdG2lbl);rdDiv.appendChild(rdG2row);
+  fm.appendChild(rdDiv);
+}
+
+function handleClick(mKey,d,state){
+  const audits=getAuditStore();
+  if(audits[mKey]){
+    showReport(mKey,d,audits[mKey]);
+  } else if(state&&state!=='unset'){
+    showInfo(mKey,d,state);
+  } else {
+    // Go straight to audit page with machine pre-selected
+    window.location.href='audit.html?machine='+mKey;
+  }
+}
+
+function showInfo(mKey,d,state){
+  const catCol={'Hision VMC':'#1E40AF','Union MT':'#065F46','Robodrill':'#5B21B6'}[d.cat]||'var(--text)';
+  const catBg={'Hision VMC':'#DBEAFE','Union MT':'#D1FAE5','Robodrill':'#EDE9FE'}[d.cat]||'var(--surface2)';
+  const stTxt={ok:'✓ Last audit: Passed',fail:'✕ Last audit: Failed',na:'~ Last audit: Partial'}[state]||'Not audited today';
+  const stCls={ok:'bdg-g',fail:'bdg-r',na:'bdg-a'}[state]||'bdg-gray';
+  document.getElementById('mc-title').textContent='M'+mKey+' — '+d.cat;
+  document.getElementById('mc-body').innerHTML=
+    '<span style="display:inline-flex;background:'+catBg+';border:1px solid;border-color:'+catBg+';border-radius:20px;padding:3px 10px;font-size:12px;font-weight:500;color:'+catCol+';margin-bottom:12px">'+d.cat+'</span>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin:10px 0 12px">'
+      +'<div><div style="font-size:11px;color:var(--text3)">Group</div><div style="font-weight:500">'+d.grp+'</div></div>'
+      +'<div><div style="font-size:11px;color:var(--text3)">Line</div><div style="font-weight:500">'+d.lineNo+'</div></div>'
+      +'<div><div style="font-size:11px;color:var(--text3)">Setter</div><div style="font-weight:500">'+d.setter+'</div></div>'
+      +'<div><div style="font-size:11px;color:var(--text3)">Operator</div><div style="font-weight:500">'+d.op+'</div></div>'
+      +'<div><div style="font-size:11px;color:var(--text3)">Current Shift</div><div style="font-weight:500">'+d.shift.name+'</div></div>'
+      +'<div><div style="font-size:11px;color:var(--text3)">In-charge</div><div style="font-weight:500">'+d.shift.incharge+'</div></div>'
+    +'</div>'
+    +'<span class="bdg '+stCls+'">'+stTxt+'</span>';
+  document.getElementById('mc-footer').innerHTML=
+    '<button class="btn btn-p" style="flex:1" onclick="window.location.href=\'audit.html?machine='+mKey+'\'">Start 6S Audit →</button>'
+    +'<button class="btn" onclick="closeMo(\'mc-modal\')">Close</button>';
+  openMo('mc-modal');
+}
+
+function showReport(mKey,d,audit){
+  const sc=audit.score;
+  const scorCol=sc>=85?'var(--green)':sc>=70?'var(--accent)':'var(--red)';
+  const statusTxt=sc>=85?'Passed':sc>=70?'Review':'Failed';
+  const statusCls=sc>=85?'bdg-g':sc>=70?'bdg-b':'bdg-r';
+  const secNames=['1S Sort','2S Set in Order','3S Shine','4S Standardise','5S Sustain','6S Safety'];
+  const secCounts=[4,4,4,3,3,4];
+  let secRows='';
+  secNames.forEach((sn,si)=>{
+    const total=secCounts[si];
+    const pass=Object.entries(audit.checks).filter(([k,v])=>k.startsWith('r')&&v==='pass').length;
+    // approximate per-section from total
+    const secPass=Math.round((audit.pass/22)*total);
+    const pct=Math.round((secPass/total)*100);
+    const bc=pct>=85?'var(--green)':pct>=70?'var(--accent)':'var(--red)';
+    secRows+='<div class="sec-row"><span style="flex:1;font-size:12px;color:var(--text2)">'+sn+'</span>'
+      +'<span style="font-size:11px;color:var(--text3)">'+secPass+'/'+total+' pass</span>'
+      +'<span style="font-weight:700;font-size:13px;color:'+bc+';font-family:DM Mono,monospace;min-width:38px;text-align:right">'+pct+'%</span></div>';
+  });
+  document.getElementById('mc-title').textContent='M'+mKey+' — Audit Report';
+  document.getElementById('mc-body').innerHTML=
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">'
+      +'<span class="bdg '+statusCls+'">'+statusTxt+'</span>'
+      +'<span style="font-size:12px;color:var(--text2)">'+d.cat+' · '+d.lineNo+'</span>'
+      +'<span style="margin-left:auto;font-size:26px;font-weight:700;color:'+scorCol+';font-family:DM Mono,monospace">'+sc+'%</span>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'
+      +'<div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center"><div style="color:var(--text3);font-size:10px;margin-bottom:2px">Setter</div><div style="font-weight:500;font-size:11px">'+d.setter+'</div></div>'
+      +'<div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center"><div style="color:var(--text3);font-size:10px;margin-bottom:2px">Operator</div><div style="font-weight:500;font-size:11px">'+d.op+'</div></div>'
+      +'<div style="background:var(--surface2);border-radius:6px;padding:8px;text-align:center"><div style="color:var(--text3);font-size:10px;margin-bottom:2px">Audited at</div><div style="font-weight:500;font-size:11px">'+audit.time+'</div></div>'
+    +'</div>'
+    +'<div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">6S Breakdown</div>'
+    +'<div>'+secRows+'</div>';
+  document.getElementById('mc-footer').innerHTML=
+    '<button class="btn" style="flex:1" onclick="window.location.href=\'audit.html?machine='+mKey+'\'">Re-audit</button>'
+    +'<a href="reports.html" class="btn btn-p" style="flex:1;text-decoration:none;justify-content:center">Full Report →</a>'
+    +'<button class="btn" onclick="closeMo(\'mc-modal\')">Close</button>';
+  openMo('mc-modal');
+}
+
+buildFloor();
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — New 6S Audit</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+<style>
+/* CHECKLIST */
+.cs-hd{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm) var(--r-sm) 0 0;font-size:12px;font-weight:600;border-bottom:none}
+.cs-body{border:1px solid var(--border);border-radius:0 0 var(--r-sm) var(--r-sm);overflow:hidden;margin-bottom:14px}
+.cr{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);transition:background .1s}
+.cr:last-child{border-bottom:none}
+.cr:hover{background:var(--surface2)}
+.cr-wrap{flex:1;min-width:0}
+.cr-txt{font-size:13px;color:var(--text)}
+.cr-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.cbtn-grp{display:flex;gap:4px;flex-shrink:0}
+.cbtn{width:36px;height:30px;border-radius:var(--r-sm);border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .12s}
+.cbtn:hover{background:var(--surface2)}
+.cbtn.pass{background:var(--green-bg);border-color:#86EFAC;color:var(--green)}
+.cbtn.fail{background:var(--red-bg);border-color:#FCA5A5;color:var(--red)}
+.cbtn.na{background:var(--amber-bg);border-color:#FDE68A;color:var(--amber)}
+.prog-hd{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px}
+.prog-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.photo-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface2);margin-top:10px}
+.photo-zone:hover{border-color:var(--accent);background:var(--accent-l)}
+.pt{width:70px;height:58px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;position:relative}
+.pt-del{position:absolute;top:-5px;right:-5px;width:16px;height:16px;background:var(--red);color:#fff;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+@media(max-width:768px){.cbtn{width:40px;height:36px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">New 6S Audit</span>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="btn btn-sm" onclick="saveDraft()">Save</button>
+        <button class="btn btn-p btn-sm" onclick="submitAudit()">Submit</button>
+      </div>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">New 6S Audit</div>
+      <div class="tb-sub">Machine & shift details auto-filled from system</div>
+      <div class="tb-r">
+        <button class="btn" onclick="saveDraft()">Save draft</button>
+        <button class="btn btn-p" onclick="submitAudit()">Submit ↗</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="max-width:740px">
+
+        <!-- PROGRESS -->
+        <div style="margin-bottom:16px">
+          <div class="prog-hd"><span id="prog-txt">Select a machine to begin</span><span id="prog-pct" style="font-weight:600;font-family:DM Mono,monospace">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="a-prog" style="width:0%"></div></div>
+        </div>
+
+        <!-- AUTO-FILL CARD -->
+        <div class="card" style="margin-bottom:14px;border-left:4px solid var(--accent)">
+          <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:10px">🔄 Auto-filled from system</div>
+          <div class="fgrid fg3" style="margin-bottom:0">
+            <div class="fg"><div class="fl">Machine No.</div>
+              <select class="fi" id="f-machine" onchange="autoFill()">
+                <option value="">— Select machine —</option>
+              </select>
+            </div>
+            <div class="fg"><div class="fl">Group</div><input class="fi" id="f-group" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Line No.</div><input class="fi" id="f-line" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Category</div><input class="fi" id="f-cat" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Setter Name</div><input class="fi" id="f-setter" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Operator Name</div><input class="fi" id="f-operator" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Shift</div><input class="fi" id="f-shift" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Shift In-charge</div><input class="fi" id="f-incharge" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Date & Time</div><input class="fi" id="f-dt" readonly placeholder="Auto"></div>
+            <div class="fg"><div class="fl">Auditor</div><input class="fi" id="f-auditor" readonly placeholder="Login user"></div>
+          </div>
+        </div>
+
+        <!-- 1S SORT -->
+        <div class="cs-hd"><span>🗂</span><span>1S — Sort (Seiri)</span><small style="margin-left:auto;font-weight:400;color:var(--text3)" id="s1s">0/4 done</small></div>
+        <div class="cs-body">
+          <div class="cr" data-s="1"><div class="cr-wrap"><div class="cr-txt">Only necessary items present at workstation</div><div class="cr-sub">Remove all unused tools, materials, jigs from the area</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="1"><div class="cr-wrap"><div class="cr-txt">Red-tag area is properly maintained</div><div class="cr-sub">Unneeded items tagged and moved to red-tag zone</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="1"><div class="cr-wrap"><div class="cr-txt">Cutting tools / inserts stored correctly (not on machine bed)</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="1"><div class="cr-wrap"><div class="cr-txt">Work-in-progress (WIP) quantity does not exceed limit</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+        </div>
+
+        <!-- 2S SET IN ORDER -->
+        <div class="cs-hd"><span>📦</span><span>2S — Set in Order (Seiton)</span><small style="margin-left:auto;font-weight:400;color:var(--text3)" id="s2s">0/4 done</small></div>
+        <div class="cs-body">
+          <div class="cr" data-s="2"><div class="cr-wrap"><div class="cr-txt">All tools have a designated location — shadow boards / racks used</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="2"><div class="cr-wrap"><div class="cr-txt">Floor markings (yellow lines) visible and in good condition</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="2"><div class="cr-wrap"><div class="cr-txt">Gauges and measuring instruments at designated location</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="2"><div class="cr-wrap"><div class="cr-txt">Labels / identification boards are correct and visible</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+        </div>
+
+        <!-- 3S SHINE -->
+        <div class="cs-hd"><span>🧹</span><span>3S — Shine (Seiso)</span><small style="margin-left:auto;font-weight:400;color:var(--text3)" id="s3s">0/4 done</small></div>
+        <div class="cs-body">
+          <div class="cr" data-s="3"><div class="cr-wrap"><div class="cr-txt">Machine body, bed and surroundings are clean (no chips, coolant)</div><div class="cr-sub">Check VMC spindle area, coolant trays</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="3"><div class="cr-wrap"><div class="cr-txt">Floor around machine is free from oil, chips, coolant spills</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="3"><div class="cr-wrap"><div class="cr-txt">Chip conveyor / tray emptied at shift start</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="3"><div class="cr-wrap"><div class="cr-txt">Cleaning schedule displayed and signed off</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+        </div>
+
+        <!-- 4S STANDARDISE -->
+        <div class="cs-hd"><span>📋</span><span>4S — Standardise (Seiketsu)</span><small style="margin-left:auto;font-weight:400;color:var(--text3)" id="s4s">0/3 done</small></div>
+        <div class="cs-body">
+          <div class="cr" data-s="4"><div class="cr-wrap"><div class="cr-txt">SOP displayed at machine — latest version, laminated, visible</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="4"><div class="cr-wrap"><div class="cr-txt">Visual management standards (colour codes, labels) followed</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="4"><div class="cr-wrap"><div class="cr-txt">Previous audit action items closed out</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+        </div>
+
+        <!-- 5S SUSTAIN -->
+        <div class="cs-hd"><span>🎯</span><span>5S — Sustain (Shitsuke)</span><small style="margin-left:auto;font-weight:400;color:var(--text3)" id="s5s">0/3 done</small></div>
+        <div class="cs-body">
+          <div class="cr" data-s="5"><div class="cr-wrap"><div class="cr-txt">Operator has completed 6S training (record available)</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="5"><div class="cr-wrap"><div class="cr-txt">Setter verifies machine condition at shift handover</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="5"><div class="cr-wrap"><div class="cr-txt">6S checklist signed by operator for this shift</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+        </div>
+
+        <!-- 6S SAFETY -->
+        <div class="cs-hd"><span>🛡</span><span>6S — Safety (Anzen)</span><small style="margin-left:auto;font-weight:400;color:var(--text3)" id="s6s">0/4 done</small></div>
+        <div class="cs-body">
+          <div class="cr" data-s="6"><div class="cr-wrap"><div class="cr-txt">Operator wearing correct PPE (safety glasses, apron, shoes)</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="6"><div class="cr-wrap"><div class="cr-txt">Machine guards / safety covers in place and not bypassed</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="6"><div class="cr-wrap"><div class="cr-txt">Emergency stop button accessible and labelled</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+          <div class="cr" data-s="6"><div class="cr-wrap"><div class="cr-txt">Coolant level and condition within specification</div><div class="cr-sub">No rancid smell, correct concentration</div></div><div class="cbtn-grp"><div class="cbtn" onclick="ck(this,'pass')">✓</div><div class="cbtn" onclick="ck(this,'fail')">✕</div><div class="cbtn" onclick="ck(this,'na')">—</div></div></div>
+        </div>
+
+        <!-- NOTES + PHOTOS -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title">Observations & corrective actions</div>
+          <textarea class="fi" id="f-notes" style="height:80px;resize:vertical" placeholder="Describe any 6S deviations, corrective actions taken or required..."></textarea>
+          <div style="margin-top:12px;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px">Photo evidence</div>
+          <div class="photo-zone" onclick="addPhoto()">
+            <div style="font-size:26px;margin-bottom:6px">📷</div>
+            <div style="font-size:13px;color:var(--text2)">Click to attach photos</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:3px">JPG, PNG · Max 10 MB each</div>
+          </div>
+          <div id="photos" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+        </div>
+
+        <!-- FLAG ISSUE -->
+        <div class="card" style="margin-bottom:32px">
+          <div class="card-title">Flag an issue</div>
+          <div class="fgrid fg3" style="margin-bottom:12px">
+            <div class="fg"><div class="fl">Issue type</div>
+              <select class="fi"><option>1S – Sort issue</option><option>2S – Set in order</option><option>3S – Shine / cleanliness</option><option>4S – SOP not displayed</option><option>5S – Training gap</option><option>6S – Safety violation</option></select>
+            </div>
+            <div class="fg"><div class="fl">Severity</div>
+              <select class="fi"><option>High — Immediate</option><option>Medium — 24h fix</option><option>Low — Schedule</option></select>
+            </div>
+            <div class="fg"><div class="fl">Assign to</div>
+              <select class="fi"><option>G1 Supervisor</option><option>G2 Supervisor</option><option>Shift In-charge</option><option>Setter</option></select>
+            </div>
+          </div>
+          <textarea class="fi" style="height:55px;resize:none" placeholder="Describe issue..."></textarea>
+          <button class="btn btn-d" style="margin-top:10px" onclick="toast('Issue flagged and assigned','ok')">Flag issue</button>
+        </div>
+
+      </div>
+    </div><!-- /content -->
+  </div><!-- /main -->
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('audit');
+buildMobileNav('audit');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+
+// Set auditor name + date
+const sess=getSession();
+const user=USERS[sess.role]||USERS.admin;
+document.getElementById('f-auditor').value=user.name;
+const now=new Date();
+document.getElementById('f-dt').value=now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+// Build machine dropdown
+(function buildDropdown(){
+  const sel=document.getElementById('f-machine');
+  const groups=[
+    {label:'── Line 1 · G1 · Hision VMC ──',nums:L1},
+    {label:'── Line 2 · G2 · Hision VMC ──',nums:L2},
+    {label:'── Line 3 · G2 · Union MT ──',nums:L3},
+    {label:'── Line 4 · G1 · Union MT ──',nums:L4},
+    {label:'── Robodrill · G1 ──',nums:RD_G1},
+    {label:'── Robodrill · G2 ──',nums:RD_G2},
+  ];
+  groups.forEach(g=>{
+    const og=document.createElement('optgroup');og.label=g.label;
+    g.nums.forEach(n=>{
+      const d=MACHINE_DB[n]||{};
+      const o=document.createElement('option');
+      o.value=String(n).padStart(2,'0');
+      o.textContent='M'+String(n).padStart(2,'0')+' — '+d.line+' · '+d.cat;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  // Check if machine was passed via URL param (from machine map click)
+  const params=new URLSearchParams(window.location.search);
+  const mParam=params.get('machine');
+  if(mParam){sel.value=mParam;autoFill();}
+})();
+
+function autoFill(){
+  const val=document.getElementById('f-machine').value;
+  if(!val)return;
+  const d=getMachineData(val);
+  document.getElementById('f-group').value=d.grp;
+  document.getElementById('f-line').value=d.lineNo;
+  document.getElementById('f-cat').value=d.cat;
+  document.getElementById('f-setter').value=d.setter;
+  document.getElementById('f-operator').value=d.op;
+  document.getElementById('f-shift').value=d.shift.name+' ('+d.shift.time+')';
+  document.getElementById('f-incharge').value=d.shift.incharge;
+  toast('Auto-filled from machine M'+val,'ok');
+}
+
+// Checklist
+let checks={};
+document.querySelectorAll('.cr').forEach((r,i)=>r.dataset.rid='r'+i);
+function ck(btn,state){
+  const row=btn.closest('.cr');
+  row.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('pass','fail','na'));
+  btn.classList.add(state);
+  checks[row.dataset.rid]=state;
+  updateProg();
+}
+function updateProg(){
+  const rows=document.querySelectorAll('.cr');
+  const done=Object.keys(checks).length,total=rows.length;
+  const pct=Math.round((done/total)*100);
+  document.getElementById('a-prog').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=done+' of '+total+' items completed';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  [1,2,3,4,5,6].forEach(s=>{
+    const srows=document.querySelectorAll('[data-s="'+s+'"]');
+    let d=0;srows.forEach(r=>{if(r.dataset.rid&&checks[r.dataset.rid])d++;});
+    const el=document.getElementById('s'+s+'s');
+    if(el)el.textContent=d+'/'+srows.length+' done';
+  });
+}
+
+function saveDraft(){toast('Draft saved','ok');}
+
+function submitAudit(){
+  const mKey=document.getElementById('f-machine').value;
+  if(!mKey){toast('Please select a machine first','err');return;}
+  const rows=document.querySelectorAll('.cr');
+  if(Object.keys(checks).length<rows.length){toast('Complete all '+rows.length+' items first','err');return;}
+  const pass=Object.values(checks).filter(v=>v==='pass').length;
+  const score=Math.round((pass/rows.length)*100);
+  // Save to session
+  const audits=getAuditStore();
+  audits[mKey]={
+    score,checks:{...checks},pass,
+    fail:Object.values(checks).filter(v=>v==='fail').length,
+    na:Object.values(checks).filter(v=>v==='na').length,
+    time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+    machine:mKey,
+    setter:document.getElementById('f-setter').value,
+    op:document.getElementById('f-operator').value,
+    shift:document.getElementById('f-shift').value,
+    group:document.getElementById('f-group').value,
+    line:document.getElementById('f-line').value,
+    cat:document.getElementById('f-cat').value
+  };
+  sessionStorage.setItem('ap_audits',JSON.stringify(audits));
+  toast('Audit submitted! Score: '+score+'% — going to machine map…','ok');
+  setTimeout(()=>window.location.href='machines.html',1600);
+}
+
+// Photos
+let photoCount=0;
+const fEmoji=['📸','🏭','⚙️','🔩'];
+function addPhoto(){
+  if(photoCount>=4){toast('Max 4 photos in demo','');return;}
+  const pp=document.getElementById('photos');
+  const d=document.createElement('div');d.className='pt';
+  d.innerHTML=fEmoji[photoCount]+'<div class="pt-del" onclick="this.parentElement.remove();photoCount--;toast(\'Removed\',\'\')">×</div>';
+  pp.appendChild(d);photoCount++;toast('Photo attached','ok');
+}
+
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

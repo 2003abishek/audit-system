@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Dashboard</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <!-- Mobile header -->
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="sb-logo" style="width:28px;height:28px;border-radius:7px;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <span style="font-size:14px;font-weight:600">Dashboard</span>
+      <div style="margin-left:auto"><a href="audit.html" class="btn btn-p btn-sm">+ Audit</a></div>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Dashboard</div>
+      <div class="tb-sub" id="tb-date"></div>
+      <div class="tb-r">
+        <a href="audit.html" class="btn btn-p">+ New Audit</a>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- METRICS -->
+      <div class="m-grid">
+        <div class="m-card fadein"><div class="m-lbl">Audits Today</div><div class="m-val">8</div><div class="m-delta du">↑ 3 vs yesterday</div></div>
+        <div class="m-card fadein"><div class="m-lbl">Avg 6S Score</div><div class="m-val">81%</div><div class="m-delta du">↑ 4% this week</div></div>
+        <div class="m-card fadein"><div class="m-lbl">Open Issues</div><div class="m-val">14</div><div class="m-delta dd">↑ 5 new today</div></div>
+        <div class="m-card fadein"><div class="m-lbl">Machines Audited</div><div class="m-val">38<span style="font-size:14px;font-weight:400;color:var(--text3)">/90</span></div><div class="m-delta dn">G1:22 · G2:16</div></div>
+      </div>
+
+      <!-- SHIFT CARDS -->
+      <div class="g3" style="margin-bottom:16px">
+        <div class="card fadein" style="border-color:var(--accent);background:var(--accent-l)">
+          <div style="font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.07em;font-family:'DM Mono',monospace;margin-bottom:6px">Shift 1 · ACTIVE NOW</div>
+          <div style="font-size:13px;font-weight:600">Rajesh Kumar</div>
+          <div style="font-size:12px;color:var(--text3)">6:00 AM – 2:00 PM</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text2)">6S In-charge · G1 + G2</div>
+        </div>
+        <div class="card fadein">
+          <div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-family:'DM Mono',monospace;margin-bottom:6px">Shift 2</div>
+          <div style="font-size:13px;font-weight:600">Venkat Subbu</div>
+          <div style="font-size:12px;color:var(--text3)">2:00 PM – 10:00 PM</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text2)">6S In-charge · G1 + G2</div>
+        </div>
+        <div class="card fadein">
+          <div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-family:'DM Mono',monospace;margin-bottom:6px">Shift 3</div>
+          <div style="font-size:13px;font-weight:600">Murugan A.</div>
+          <div style="font-size:12px;color:var(--text3)">10:00 PM – 6:00 AM</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text2)">6S In-charge · G1 + G2</div>
+        </div>
+      </div>
+
+      <!-- SCORE + SPARKLINE -->
+      <div class="g2">
+        <div class="card fadein">
+          <div class="card-title">6S Score by zone <small>This week · Target 90%</small></div>
+          <div class="bar-list">
+            <div class="bar-row"><span class="bar-lbl">G1 Avg</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--accent)"></div></div><span class="bar-pct">84%</span></div>
+            <div class="bar-row"><span class="bar-lbl" style="padding-left:8px">Line 1</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#60A5FA"></div></div><span class="bar-pct">88%</span></div>
+            <div class="bar-row"><span class="bar-lbl" style="padding-left:8px">Line 4</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:#60A5FA"></div></div><span class="bar-pct">79%</span></div>
+            <div class="bar-row"><span class="bar-lbl" style="margin-top:6px">G2 Avg</span><div class="bar-track"><div class="bar-fill" style="width:77%;background:#D97706"></div></div><span class="bar-pct">77%</span></div>
+            <div class="bar-row"><span class="bar-lbl" style="padding-left:8px">Line 2</span><div class="bar-track"><div class="bar-fill" style="width:83%;background:#FCD34D"></div></div><span class="bar-pct">83%</span></div>
+            <div class="bar-row"><span class="bar-lbl" style="padding-left:8px">Line 3</span><div class="bar-track"><div class="bar-fill" style="width:71%;background:#FCD34D"></div></div><span class="bar-pct">71%</span></div>
+          </div>
+        </div>
+        <div class="card fadein">
+          <div class="card-title">Daily score — last 7 days <small id="spark-avg"></small></div>
+          <div id="spark" style="display:flex;align-items:flex-end;gap:5px;height:52px"></div>
+          <div id="spark-labels" style="display:flex;gap:5px;margin-top:4px"></div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px">
+            <span style="color:var(--text2)">vs last week</span>
+            <span style="color:var(--green);font-weight:600">+4.1% ↑</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ISSUES + RECENT AUDITS -->
+      <div class="g2">
+        <div class="card fadein">
+          <div class="card-title">Open issues — critical first</div>
+          <div class="ii crit"><span class="bdg bdg-r">High</span><div class="ii-body"><div class="ii-t">M18 — PPE not worn, 6S Safety violation</div><div class="ii-m">Dinesh A. · 1h ago · Unassigned</div></div></div>
+          <div class="ii crit"><span class="bdg bdg-r">High</span><div class="ii-body"><div class="ii-t">M34 — SOP not displayed at machine</div><div class="ii-m">Vijay N. · 3h ago · Assigned: Supervisor</div></div></div>
+          <div class="ii med"><span class="bdg bdg-a">Med</span><div class="ii-body"><div class="ii-t">M52 — Floor markings faded (2S)</div><div class="ii-m">Arun B. · 4h ago · In progress</div></div></div>
+          <div class="ii low"><span class="bdg bdg-g">Low</span><div class="ii-body"><div class="ii-t">M11 — Chip tray not cleaned (3S)</div><div class="ii-m">Prabhu M. · Yesterday · Scheduled</div></div></div>
+          <div style="text-align:center;padding:8px 0 0"><a href="issues.html" class="btn btn-sm">View all 14 issues →</a></div>
+        </div>
+        <div class="card fadein">
+          <div class="card-title">Today's audits</div>
+          <div class="ii"><div class="ii-body"><div class="ii-t">M07 · G1 · <span style="color:var(--green);font-weight:700">91%</span></div><div class="ii-m">Rajesh K. · Today 09:14 · <span class="bdg bdg-g" style="font-size:10px">Passed</span></div></div></div>
+          <div class="ii"><div class="ii-body"><div class="ii-t">M18 · G1 · <span style="color:var(--red);font-weight:700">48%</span></div><div class="ii-m">Rajesh K. · Today 08:50 · <span class="bdg bdg-r" style="font-size:10px">Failed</span></div></div></div>
+          <div class="ii"><div class="ii-body"><div class="ii-t">M52 · G2 · <span style="color:var(--accent);font-weight:700">75%</span></div><div class="ii-m">Rajesh K. · Today 08:20 · <span class="bdg bdg-b" style="font-size:10px">Review</span></div></div></div>
+          <div class="ii"><div class="ii-body"><div class="ii-t">M01 · G1 · <span style="color:var(--green);font-weight:700">95%</span></div><div class="ii-m">Rajesh K. · Today 07:40 · <span class="bdg bdg-g" style="font-size:10px">Passed</span></div></div></div>
+          <div style="text-align:center;padding:8px 0 0"><a href="reports.html" class="btn btn-sm">All reports →</a></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+
+<!-- Mobile Drawer -->
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('dash');
+buildMobileNav('dash');
+
+// Build drawer (same as sidebar)
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+
+// Date
+document.getElementById('tb-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Plant A';
+
+// Sparkline
+const sparkD=[74,80,76,85,78,83,81],sparkDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const max=Math.max(...sparkD);
+const sp=document.getElementById('spark'),sl=document.getElementById('spark-labels');
+sparkD.forEach((v,i)=>{
+  const h=Math.round((v/max)*48);
+  const b=document.createElement('div');
+  b.style.cssText=`flex:1;border-radius:3px 3px 0 0;height:${h}px;background:${i===sparkD.length-1?'var(--accent)':'var(--accent-l)'}`;
+  b.title=sparkDays[i]+': '+v+'%'; sp.appendChild(b);
+  const l=document.createElement('div');
+  l.style.cssText='flex:1;text-align:center;font-size:10px;color:var(--text3);font-family:DM Mono,monospace';
+  l.textContent=sparkDays[i]; sl.appendChild(l);
+});
+document.getElementById('spark-avg').textContent='avg '+Math.round(sparkD.reduce((a,b)=>a+b,0)/sparkD.length)+'%';
+
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

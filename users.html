@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Users & Roles</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">Users & Roles</span>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Users & Roles</div>
+      <div class="tb-sub">Factory hierarchy — supervisors, setters, operators</div>
+      <div class="tb-r">
+        <button class="btn btn-p" onclick="openMo('invite-mo')">+ Add user</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card fadein">
+        <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Role</th><th>Group / Coverage</th><th>Shift</th><th>Last active</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-b">RS</div><div><div style="font-weight:500">Ravi Shankar</div><div style="font-size:11px;color:var(--text3)">Plant Manager</div></div></div></td><td><span class="bdg bdg-b">Admin</span></td><td>All 90 machines</td><td>All shifts</td><td style="color:var(--text3)">Now</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-g">AP</div><div><div style="font-weight:500">Arumugam P.</div><div style="font-size:11px;color:var(--text3)">G1 Supervisor</div></div></div></td><td><span class="bdg bdg-g">Supervisor</span></td><td>Group 1 (M01–M45)</td><td>All shifts</td><td style="color:var(--text3)">Today 09:30</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-a">BK</div><div><div style="font-weight:500">Balamurugan K.</div><div style="font-size:11px;color:var(--text3)">G2 Supervisor</div></div></div></td><td><span class="bdg bdg-g">Supervisor</span></td><td>Group 2 (M46–M90)</td><td>All shifts</td><td style="color:var(--text3)">Today 10:15</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-p">RK</div><div><div style="font-weight:500">Rajesh Kumar</div><div style="font-size:11px;color:var(--text3)">6S In-charge</div></div></div></td><td><span class="bdg bdg-b">Auditor</span></td><td>G1 + G2 (all)</td><td>Shift 1</td><td style="color:var(--text3)">Today 07:00</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-t">VS</div><div><div style="font-weight:500">Venkat Subbu</div><div style="font-size:11px;color:var(--text3)">6S In-charge</div></div></div></td><td><span class="bdg bdg-b">Auditor</span></td><td>G1 + G2 (all)</td><td>Shift 2</td><td style="color:var(--text3)">Yesterday 14:00</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-r">MA</div><div><div style="font-weight:500">Murugan A.</div><div style="font-size:11px;color:var(--text3)">6S In-charge</div></div></div></td><td><span class="bdg bdg-b">Auditor</span></td><td>G1 + G2 (all)</td><td>Shift 3</td><td style="color:var(--text3)">Today 01:00</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av av-g">GR</div><div><div style="font-weight:500">Ganesh R.</div><div style="font-size:11px;color:var(--text3)">Setter</div></div></div></td><td><span class="bdg bdg-gray">Setter</span></td><td>M01–M05 (Line 1)</td><td>All</td><td style="color:var(--text3)">Today 06:05</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div class="av" style="background:#FEF9C3;color:#713F12">KM</div><div><div style="font-weight:500">Kumar M.</div><div style="font-size:11px;color:var(--text3)">Operator</div></div></div></td><td><span class="bdg bdg-gray">Operator</span></td><td>M01–M02 (VMC)</td><td>Shift 1</td><td style="color:var(--text3)">Today 06:10</td><td><button class="btn btn-sm" onclick="toast('Edit in production build','')">Edit</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+
+<!-- Invite Modal -->
+<div class="mo" id="invite-mo" onclick="if(event.target===this)closeMo('invite-mo')">
+  <div class="mo-box" onclick="event.stopPropagation()">
+    <div class="mo-hd"><div class="mo-title">Add team member</div><button class="mo-x" onclick="closeMo('invite-mo')">×</button></div>
+    <div class="fgrid fg2" style="margin-bottom:12px">
+      <div class="fg"><div class="fl">Full name</div><input class="fi" placeholder="e.g. Arjun Patel"></div>
+      <div class="fg"><div class="fl">Email</div><input class="fi" placeholder="arjun@acmemfg.in"></div>
+      <div class="fg"><div class="fl">Role</div><select class="fi"><option>Supervisor</option><option>6S Auditor</option><option>Setter</option><option>Operator</option></select></div>
+      <div class="fg"><div class="fl">Group</div><select class="fi"><option>Group 1 (M01–M45)</option><option>Group 2 (M46–M90)</option><option>Both groups</option></select></div>
+      <div class="fg"><div class="fl">Shift</div><select class="fi"><option>Shift 1 (6am–2pm)</option><option>Shift 2 (2pm–10pm)</option><option>Shift 3 (10pm–6am)</option><option>All shifts</option></select></div>
+      <div class="fg"><div class="fl">Machines</div><input class="fi" placeholder="e.g. M01–M05"></div>
+    </div>
+    <button class="btn btn-p" style="width:100%" onclick="closeMo('invite-mo');toast('User added successfully','ok')">Add user</button>
+  </div>
+</div>
+
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('users');
+buildMobileNav('users');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

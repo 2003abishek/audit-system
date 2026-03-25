@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Analytics</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">Analytics</span>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Analytics — 6S Compliance Overview</div>
+      <div class="tb-sub">Last 30 days · All groups</div>
+      <div class="tb-r"><button class="btn btn-p" onclick="toast('Exporting analytics report…','ok')">Export PDF</button></div>
+    </div>
+    <div class="content">
+
+      <div class="g2">
+        <!-- DONUT -->
+        <div class="card fadein">
+          <div class="card-title">Issues by 6S category</div>
+          <div style="display:flex;align-items:center;gap:18px">
+            <svg width="100" height="100" viewBox="0 0 100 100" style="flex-shrink:0">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#E6E4DC" stroke-width="16"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#C0392B" stroke-width="16" stroke-dasharray="72 239" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#D97706" stroke-width="16" stroke-dasharray="48 239" stroke-dashoffset="-72" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#1A7A4A" stroke-width="16" stroke-dasharray="39 239" stroke-dashoffset="-120" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#1A50D4" stroke-width="16" stroke-dasharray="30 239" stroke-dashoffset="-159" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#7C3AED" stroke-width="16" stroke-dasharray="50 239" stroke-dashoffset="-189" transform="rotate(-90 50 50)"/>
+              <text x="50" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#18170F" font-family="DM Sans">58</text>
+            </svg>
+            <div style="flex:1;display:flex;flex-direction:column;gap:7px;font-size:12px">
+              <div style="display:flex;align-items:center;gap:7px"><div style="width:10px;height:10px;border-radius:50%;background:#C0392B;flex-shrink:0"></div><span style="flex:1;color:var(--text2)">6S – Safety</span><span style="font-weight:600;font-family:DM Mono,monospace">17</span></div>
+              <div style="display:flex;align-items:center;gap:7px"><div style="width:10px;height:10px;border-radius:50%;background:#D97706;flex-shrink:0"></div><span style="flex:1;color:var(--text2)">3S – Shine</span><span style="font-weight:600;font-family:DM Mono,monospace">12</span></div>
+              <div style="display:flex;align-items:center;gap:7px"><div style="width:10px;height:10px;border-radius:50%;background:#1A7A4A;flex-shrink:0"></div><span style="flex:1;color:var(--text2)">1S – Sort</span><span style="font-weight:600;font-family:DM Mono,monospace">10</span></div>
+              <div style="display:flex;align-items:center;gap:7px"><div style="width:10px;height:10px;border-radius:50%;background:#1A50D4;flex-shrink:0"></div><span style="flex:1;color:var(--text2)">4S – Standardise</span><span style="font-weight:600;font-family:DM Mono,monospace">8</span></div>
+              <div style="display:flex;align-items:center;gap:7px"><div style="width:10px;height:10px;border-radius:50%;background:#7C3AED;flex-shrink:0"></div><span style="flex:1;color:var(--text2)">2S, 5S, Other</span><span style="font-weight:600;font-family:DM Mono,monospace">11</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- G1 vs G2 -->
+        <div class="card fadein">
+          <div class="card-title">G1 vs G2 comparison <small>This month</small></div>
+          <div class="bar-list">
+            <div style="font-size:11px;font-weight:500;color:var(--text3);margin-bottom:4px;font-family:DM Mono,monospace">GROUP 1</div>
+            <div class="bar-row"><span class="bar-lbl">1S Sort</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--accent)"></div></div><span class="bar-pct">88%</span></div>
+            <div class="bar-row"><span class="bar-lbl">3S Shine</span><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--accent)"></div></div><span class="bar-pct">82%</span></div>
+            <div class="bar-row"><span class="bar-lbl">6S Safety</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--accent)"></div></div><span class="bar-pct">90%</span></div>
+            <div style="font-size:11px;font-weight:500;color:var(--text3);margin-top:10px;margin-bottom:4px;font-family:DM Mono,monospace">GROUP 2</div>
+            <div class="bar-row"><span class="bar-lbl">1S Sort</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:#D97706"></div></div><span class="bar-pct">75%</span></div>
+            <div class="bar-row"><span class="bar-lbl">3S Shine</span><div class="bar-track"><div class="bar-fill" style="width:68%;background:#D97706"></div></div><span class="bar-pct">68%</span></div>
+            <div class="bar-row"><span class="bar-lbl">6S Safety</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:#D97706"></div></div><span class="bar-pct">79%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP -->
+      <div class="card fadein">
+        <div class="card-title">Compliance heatmap — by zone & week</div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="hm-table">
+            <thead><tr><th>Zone</th><th style="text-align:center">Week 1</th><th style="text-align:center">Week 2</th><th style="text-align:center">Week 3</th><th style="text-align:center">Week 4</th></tr></thead>
+            <tbody id="hm-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TOP ISSUES -->
+      <div class="card fadein">
+        <div class="card-title">Top recurring issues</div>
+        <div class="bar-list">
+          <div class="bar-row"><span class="bar-lbl">PPE not worn</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--red)"></div></div><span class="bar-pct">12×</span></div>
+          <div class="bar-row"><span class="bar-lbl">Exit blocked</span><div class="bar-track"><div class="bar-fill" style="width:57%;background:#D97706"></div></div><span class="bar-pct">8×</span></div>
+          <div class="bar-row"><span class="bar-lbl">Spills not cleaned</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:#D97706"></div></div><span class="bar-pct">7×</span></div>
+          <div class="bar-row"><span class="bar-lbl">SOP missing</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--accent)"></div></div><span class="bar-pct">5×</span></div>
+          <div class="bar-row"><span class="bar-lbl">Signage faded</span><div class="bar-track"><div class="bar-fill" style="width:28%;background:var(--green)"></div></div><span class="bar-pct">4×</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('analytics');
+buildMobileNav('analytics');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+
+const hmData=[
+  {zone:'G1 · Lines 1–3 (M01–M15)',scores:[85,88,84,91]},
+  {zone:'G1 · Lines 4–6 (M16–M30)',scores:[72,74,78,79]},
+  {zone:'G1 · Lines 7–9 (M31–M45)',scores:[88,91,90,93]},
+  {zone:'G2 · Lines 1–3 (M46–M60)',scores:[68,72,75,77]},
+  {zone:'G2 · Lines 4–6 (M61–M75)',scores:[60,65,70,71]},
+  {zone:'G2 · Lines 7–9 (M76–M90)',scores:[74,76,79,82]},
+];
+const tb=document.getElementById('hm-body');
+hmData.forEach(z=>{
+  const tr=document.createElement('tr');
+  let tds='<td style="padding:8px 12px;font-size:12px;font-weight:500">'+z.zone+'</td>';
+  z.scores.forEach(s=>{
+    const bg=s>=90?'#D1FAE5':s>=80?'#DBEAFE':s>=70?'#FEF3C7':'#FFE4E6';
+    const tc=s>=90?'#065F46':s>=80?'#1E40AF':s>=70?'#92400E':'#9F1239';
+    tds+='<td style="text-align:center;padding:6px 10px"><span style="background:'+bg+';color:'+tc+';padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;font-family:DM Mono,monospace">'+s+'%</span></td>';
+  });
+  tr.innerHTML=tds;tb.appendChild(tr);
+});
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

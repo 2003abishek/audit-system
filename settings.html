@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Settings</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">Settings</span>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Settings</div>
+      <div class="tb-sub">App configuration · Demo placeholder</div>
+      <div class="tb-r">
+        <button class="btn btn-p" onclick="toast('Settings saved','ok')">Save changes</button>
+        <button class="btn btn-d" onclick="if(confirm('Sign out?')){sessionStorage.clear();window.location.href='index.html';}">Sign out</button>
+      </div>
+    </div>
+    <div class="content">
+      <div style="max-width:600px">
+        <div class="card fadein">
+          <div class="card-title">Company settings</div>
+          <div class="fgrid fg2">
+            <div class="fg"><div class="fl">Company name</div><input class="fi" value="Acme Manufacturing"></div>
+            <div class="fg"><div class="fl">Plant name</div><input class="fi" value="Plant A — Main Floor"></div>
+            <div class="fg"><div class="fl">Audit pass threshold</div><input class="fi" value="85%"></div>
+            <div class="fg"><div class="fl">Timezone</div><select class="fi"><option>Asia/Kolkata (IST)</option></select></div>
+          </div>
+        </div>
+        <div class="card fadein">
+          <div class="card-title">Notification settings</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px">
+              <span>Email alerts for High severity issues</span>
+              <input type="checkbox" checked style="width:16px;height:16px;cursor:pointer">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px">
+              <span>Daily audit summary report</span>
+              <input type="checkbox" checked style="width:16px;height:16px;cursor:pointer">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px">
+              <span>Weekly compliance report</span>
+              <input type="checkbox" style="width:16px;height:16px;cursor:pointer">
+            </div>
+          </div>
+        </div>
+        <div class="card fadein">
+          <div class="card-title">Account</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Signed in as: <strong id="acct-name"></strong></div>
+          <button class="btn btn-d" onclick="if(confirm('Sign out?')){sessionStorage.clear();window.location.href='index.html';}">Sign out</button>
+        </div>
+        <div class="card fadein" style="border:1px solid var(--border);background:var(--surface2)">
+          <div class="card-title">Production build features</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.8">
+            These features are planned for the production app: backend API integration, real user authentication, 
+            PDF report generation, photo uploads to cloud storage, push notifications, 
+            offline mode for shop floor use, and role-based access control.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('settings');
+buildMobileNav('settings');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+const sess=getSession();
+const user=USERS[sess.role]||USERS.admin;
+document.getElementById('acct-name').textContent=user.name+' ('+user.role+')';
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

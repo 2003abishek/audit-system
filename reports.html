@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Reports</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">Reports</span>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Audit Reports</div>
+      <div class="tb-sub">All 90 machines · G1 & G2</div>
+      <div class="tb-r">
+        <select class="fi" style="width:auto;padding:6px 26px 6px 10px;font-size:12px"><option>Last 30 days</option><option>This week</option><option>Today</option></select>
+        <select class="fi" style="width:auto;padding:6px 26px 6px 10px;font-size:12px"><option>All groups</option><option>Group 1</option><option>Group 2</option></select>
+        <button class="btn btn-sm" onclick="toast('Exporting CSV…','')">↓ CSV</button>
+        <button class="btn btn-p" onclick="toast('Generating PDF…','ok')">↓ PDF</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="m-grid">
+        <div class="m-card fadein"><div class="m-lbl">Total Audits</div><div class="m-val" id="stat-total">134</div><div class="m-delta dn">This month</div></div>
+        <div class="m-card fadein"><div class="m-lbl">Pass Rate</div><div class="m-val" id="stat-pass">69%</div><div class="m-delta du">↑ 11% vs last month</div></div>
+        <div class="m-card fadein"><div class="m-lbl">Issues Raised</div><div class="m-val">58</div><div class="m-delta dd">14 unresolved</div></div>
+        <div class="m-card fadein"><div class="m-lbl">Avg 6S Score</div><div class="m-val" id="stat-avg">81%</div><div class="m-delta du">↑ 4% trend</div></div>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab active" onclick="filterTable(this,'all')">All audits</div>
+        <div class="tab" onclick="filterTable(this,'fail')">Failed only</div>
+        <div class="tab" onclick="filterTable(this,'g1')">Group 1</div>
+        <div class="tab" onclick="filterTable(this,'g2')">Group 2</div>
+      </div>
+
+      <div class="card">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date/Time</th><th>Machine</th><th>Category</th><th>Group</th><th>Setter</th><th>Operator</th><th>Shift</th><th>Score</th><th>Status</th><th></th></tr></thead>
+            <tbody id="rep-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('reports');
+buildMobileNav('reports');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+
+// Seed + session audits
+const seedData=[
+  {dt:'Today 09:14',machine:'M07',cat:'Hision VMC',grp:'G1',setter:'Ganesh R.',op:'Kumar M.',shift:'Shift 1',score:91,status:'Passed'},
+  {dt:'Today 08:50',machine:'M18',cat:'Hision VMC',grp:'G1',setter:'Dinesh A.',op:'Aravind K.',shift:'Shift 1',score:48,status:'Failed'},
+  {dt:'Today 08:20',machine:'M52',cat:'Union MT',grp:'G2',setter:'Arun B.',op:'Moorthy K.',shift:'Shift 1',score:75,status:'Review'},
+  {dt:'Today 07:40',machine:'M01',cat:'Hision VMC',grp:'G1',setter:'Ganesh R.',op:'Kumar M.',shift:'Shift 1',score:95,status:'Passed'},
+  {dt:'Yesterday 14:30',machine:'M34',cat:'Hision VMC',grp:'G1',setter:'Vijay N.',op:'Murugan T.',shift:'Shift 2',score:55,status:'Failed'},
+  {dt:'Yesterday 15:10',machine:'M67',cat:'Union MT',grp:'G2',setter:'Nanda K.',op:'Kannan M.',shift:'Shift 2',score:82,status:'Passed'},
+  {dt:'Yesterday 16:00',machine:'M23',cat:'Hision VMC',grp:'G1',setter:'Karthik S.',op:'Vijay R.',shift:'Shift 2',score:88,status:'Passed'},
+  {dt:'2 days ago 22:30',machine:'M46',cat:'Union MT',grp:'G2',setter:'Arun B.',op:'Moorthy K.',shift:'Shift 3',score:70,status:'Review'},
+];
+
+function buildRows(data){
+  const tb=document.getElementById('rep-tbody');tb.innerHTML='';
+  // Prepend session audits
+  const audits=getAuditStore();
+  const sessionRows=Object.values(audits).map(a=>({
+    dt:'Today '+a.time,
+    machine:'M'+a.machine,
+    cat:a.cat||'—',
+    grp:a.group&&a.group.includes('1')?'G1':'G2',
+    setter:a.setter,op:a.op,shift:a.shift,score:a.score,
+    status:a.score>=85?'Passed':a.score>=70?'Review':'Failed'
+  }));
+  const all=[...sessionRows,...data];
+  all.forEach(r=>{
+    const sc=r.score>=85?'var(--green)':r.score>=70?'var(--accent)':'var(--red)';
+    const sb=r.status==='Passed'?'bdg-g':r.status==='Failed'?'bdg-r':'bdg-b';
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td style="font-size:11px;color:var(--text3);font-family:DM Mono,monospace">'+r.dt+'</td>'
+      +'<td style="font-weight:600">'+r.machine+'</td>'
+      +'<td style="font-size:12px;color:var(--text2)">'+r.cat+'</td>'
+      +'<td><span class="bdg '+(r.grp==='G1'?'bdg-b':'bdg-a')+'">'+r.grp+'</span></td>'
+      +'<td style="color:var(--text2)">'+r.setter+'</td>'
+      +'<td style="color:var(--text2)">'+r.op+'</td>'
+      +'<td style="color:var(--text3);font-size:12px">'+r.shift+'</td>'
+      +'<td><span style="font-weight:700;color:'+sc+';font-family:DM Mono,monospace">'+r.score+'%</span></td>'
+      +'<td><span class="bdg '+sb+'">'+r.status+'</span></td>'
+      +'<td><button class="btn btn-sm" onclick="toast(\'Opening audit detail…\',\'\')">View</button></td>';
+    tb.appendChild(tr);
+  });
+  // Update stats with session audits
+  if(sessionRows.length>0){
+    const allScores=[...sessionRows,...seedData].map(r=>r.score);
+    document.getElementById('stat-total').textContent=allScores.length+100;
+    document.getElementById('stat-avg').textContent=Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length)+'%';
+  }
+}
+
+function filterTable(el,f){
+  document.querySelectorAll('.tab-bar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(f==='fail') buildRows(seedData.filter(r=>r.status==='Failed'));
+  else if(f==='g1') buildRows(seedData.filter(r=>r.grp==='G1'));
+  else if(f==='g2') buildRows(seedData.filter(r=>r.grp==='G2'));
+  else buildRows(seedData);
+}
+
+buildRows(seedData);
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>

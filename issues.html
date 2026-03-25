@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Issues</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="app">
+  <div class="sb" id="sidebar"></div>
+  <div class="main">
+    <div class="mob-header">
+      <button class="mob-menu-btn" onclick="toggleDrawer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600">Issues</span>
+    </div>
+    <div class="topbar">
+      <div class="tb-title">Issues Log</div>
+      <div class="tb-sub">14 open · 5 critical</div>
+      <div class="tb-r">
+        <select class="fi" style="width:auto;padding:6px 26px 6px 10px;font-size:12px" id="f-sev" onchange="renderIssues()"><option value="">All severity</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select class="fi" style="width:auto;padding:6px 26px 6px 10px;font-size:12px" id="f-grp" onchange="renderIssues()"><option value="">All groups</option><option>G1</option><option>G2</option></select>
+      </div>
+    </div>
+    <div class="content">
+      <div class="m-grid" style="margin-bottom:16px">
+        <div class="m-card"><div class="m-lbl">Total Open</div><div class="m-val">14</div><div class="m-delta dd">5 critical</div></div>
+        <div class="m-card"><div class="m-lbl">High Priority</div><div class="m-val" style="color:var(--red)">5</div><div class="m-delta dd">Needs action</div></div>
+        <div class="m-card"><div class="m-lbl">In Progress</div><div class="m-val" style="color:var(--accent)">4</div><div class="m-delta dn">Being fixed</div></div>
+        <div class="m-card"><div class="m-lbl">Resolved Today</div><div class="m-val" style="color:var(--green)">3</div><div class="m-delta du">↑ Good progress</div></div>
+      </div>
+      <div class="card"><div id="issues-list"></div></div>
+    </div>
+  </div>
+  <nav class="mob-nav" id="mob-nav"></nav>
+</div>
+<div class="mob-drawer" id="mob-drawer" onclick="if(event.target===this||event.target.classList.contains('mob-drawer-bg'))toggleDrawer()">
+  <div class="mob-drawer-bg"></div>
+  <div class="mob-drawer-panel" id="drawer-panel"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+if(!requireAuth())throw new Error('redirect');
+buildSidebar('issues');
+buildMobileNav('issues');
+document.getElementById('drawer-panel').innerHTML=document.getElementById('sidebar').innerHTML;
+
+const ISSUES=[
+  {sev:'High',grp:'G1',t:'M18 — PPE not worn (6S Safety)',m:'Dinesh A. · 1h ago · Unassigned',cls:'crit'},
+  {sev:'High',grp:'G1',t:'M34 — SOP not displayed at machine (4S)',m:'Vijay N. · 3h ago · Assigned: Supervisor',cls:'crit'},
+  {sev:'High',grp:'G2',t:'M52 — Machine guard bypassed (6S Safety)',m:'Arun B. · 5h ago · In progress',cls:'crit'},
+  {sev:'High',grp:'G2',t:'M67 — Emergency stop button not labelled',m:'Nanda K. · 6h ago · Escalated',cls:'crit'},
+  {sev:'High',grp:'G1',t:'M22 — Red-tag items not removed (1S)',m:'Karthik S. · 7h ago · Pending',cls:'crit'},
+  {sev:'Medium',grp:'G1',t:'M11 — Chip tray not emptied at shift start (3S)',m:'Prabhu M. · Yesterday · Scheduled',cls:'med'},
+  {sev:'Medium',grp:'G2',t:'M60 — Floor markings faded aisle 2 (2S)',m:'Harish T. · Yesterday · Assigned',cls:'med'},
+  {sev:'Medium',grp:'G1',t:'M05 — Gauges not at designated location (2S)',m:'Ganesh R. · 2 days ago · In progress',cls:'med'},
+  {sev:'Low',grp:'G1',t:'M38 — Cleaning schedule not signed (3S)',m:'Mohan T. · 2 days ago · Noted',cls:'low'},
+  {sev:'Low',grp:'G2',t:'M73 — Label board not updated (2S)',m:'Raja M. · 3 days ago · Scheduled',cls:'low'},
+];
+
+function renderIssues(){
+  const sevFilter=document.getElementById('f-sev').value;
+  const grpFilter=document.getElementById('f-grp').value;
+  const filtered=ISSUES.filter(i=>{
+    if(sevFilter&&i.sev!==sevFilter)return false;
+    if(grpFilter&&i.grp!==grpFilter)return false;
+    return true;
+  });
+  const il=document.getElementById('issues-list');
+  if(filtered.length===0){il.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3)">No issues match the selected filters</div>';return;}
+  il.innerHTML=filtered.map(iss=>{
+    const bc=iss.sev==='High'?'bdg-r':iss.sev==='Medium'?'bdg-a':'bdg-g';
+    return`<div class="ii ${iss.cls}">
+      <span class="bdg ${bc}">${iss.sev}</span>
+      <div class="ii-body"><div class="ii-t">${iss.t}</div><div class="ii-m">${iss.m}</div></div>
+      <button class="btn btn-sm" onclick="toast('Assigned to supervisor','ok')">Assign</button>
+    </div>`;
+  }).join('');
+}
+
+renderIssues();
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open');}
+</script>
+</body>
+</html>
